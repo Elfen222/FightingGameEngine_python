@@ -16,26 +16,21 @@ class CharacterInfoFrame(fr.AbstractFrame):
         # 最大HP
         self.objects.append(fr.WidgetObject(parent_frame, "HP", "Entry"))
 
-        # 最大スタンゲージ
-        self.objects.append(fr.WidgetObject(parent_frame, "Stan Gauge", "Entry"))
-
-        # 歩行情報
-        #self.objects["WALK"] = tk.Frame(self.frame)
-
         # セーブボタン
         self.objects.append(fr.WidgetObject(parent_frame, "Save", "Button", {"command": lambda:self.update_to_character_info(character)}))
 
         super().pack()
 
     def set_character_info(self, character):
+        self.objects[0].obj.delete(0, tk.END)
         self.objects[0].obj.insert(0, character.character_id)
+        self.objects[1].obj.delete(0, tk.END)
         self.objects[1].obj.insert(0, character.name)
-        self.objects[2].obj.insert(0, character.hp)
-        self.objects[3].obj.insert(0, character.stan_gauge)
+        self.objects[2].obj.delete(0, tk.END)
+        self.objects[2].obj.insert(0, character.max_hp)
 
     def update_to_character_info(self, character):
         character.character_id = self.objects[0].obj.get()
         character.name = self.objects[1].obj.get()
-        character.hp = self.objects[2].obj.get()
-        character.stan_gauge = self.objects[3].obj.get()
+        character.max_hp = int(self.objects[2].obj.get())
         print(character.to_json())
