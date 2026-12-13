@@ -7,7 +7,7 @@ from constants.character_list import CHARACTER_LIST
 from data.types.position import Position
 from data.types.acceleration import Acceleration
 from data.types.velocity import Velocity
-from defs.box import AbstractBox, CollisionBox
+from data.types.box import AbstractBox, CollisionBox
 from constants.side import Side
 from constants.player import Player
 from constants.const import Frame
