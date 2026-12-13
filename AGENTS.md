@@ -24,8 +24,12 @@
 - Asset naming follows motion/state labels like `STAND.gif`, `JUMP.gif`.
 
 ## Testing Guidelines
-- No automated test framework is configured; testing is manual via `python3 main.py`.
+- Gameplay regression tests use standard-library unittest. From `src`, run `../venv/bin/python -m unittest discover -s tests -p test_battle_damage.py`; SDL dummy drivers allow headless checks using actual game assets.
+- Motion sound tests: from `src`, run `../venv/bin/python -m unittest discover -s tests -p test_motion_sound.py`. Use SDL dummy audio and temporary WAV fixtures.
+- Test gameplay manually via `cd src && ../venv/bin/python main.py`.
 - If you add tests, document the runner and conventions here for consistency.
+- Character editor regression tests use standard-library unittest: `venv/bin/python -m unittest discover -s tool/CharacterManagementTool -p test_editor.py`. Fixtures are temporary copies of assets; source assets are never saved by tests.
+- Character editor mouse interaction smoke test (requires a display): `venv/bin/python tool/CharacterManagementTool/smoke_ui.py`.
 
 ## Commit & Pull Request Guidelines
 - Commit history uses short, descriptive summaries (often in Japanese); keep messages brief and action-oriented.

@@ -10,13 +10,13 @@
 
 - `defs/`（Blueprints / Immutable Definitions）
   - ゲーム内の「定義・仕様・設計書」をコードで表現した層。
-  - 例: キャラクターの最大HP、移動速度、各モーションのフレーム数や当たり判定(Box)など。
+  - 例: キャラクターの最大HP、移動速度、各モーションのフレーム数や攻撃仕様など。
   - 特徴: 基本的に「不変」。ロード後に内容を書き換えない（データクラスは `frozen=True` を推奨）。
   - 外部アセットの「パスやキー」を持ってもよいが、Pygame Surface などの実体（重いリソース）を保持しない。
 
 - `data/types/`（Value Objects / Basic Types）
   - 基本的な値オブジェクトを定義する層。
-  - 例: `Position`, `Velocity`, `Vec2` など、ゲーム全体で使われる基本型。
+  - 例: `Position`, `Velocity`, `Vec2`, `AbstractBox` と用途別のBoxなど、ゲーム全体で使われる基本型。
   - 特徴: 不変または単純な値を表現。ビジネスロジックを持たない。
 
 - `data/runtime/`（Runtime State / Mutable Models）
@@ -115,3 +115,14 @@ view/                # 描画層
    - `stage/` も同様の原則に従い、定義と実行時状態を分離。
 
 これにより、`defs` は純粋な仕様定義、`data/runtime` は実行状態、`data/types` は基本型、`assets/view` は描画資源に責務が明確に分離されます。
+
+## 判定データの配置（2026-11-01）
+
+Boxは `data/types/box.py` に配置し、矩形・用途・攻撃データを格納する入れ物として扱う。
+固定のキャラクター定義ではなく、Entityに設定するその時点の値である。
+スナップショットで安全に共有するため `frozen=True` を維持し、変更時は値を置き換える。
+Behaviorは `defs.attack.AttackDefinition` に基本威力を保持する。
+`defs.attack.AttackBoxRequest` をLogicへ渡し、Logicが攻撃側の性能を計算して
+`data.types.calculated_attack.CalculatedAttack` と実行時の `AttackBox` を生成する。
+基本型は定義層に依存しない。攻撃側補正は現状等倍とし、防御側の解決は命中時に行う。
+既存タイムラインJSONの `power` は基本威力として扱い、保存形式は維持する。

@@ -58,7 +58,7 @@ src/
 └── collaborator/        # ヘルパー機能
 ```
 
-詳細なアーキテクチャについては`src/ARCHITECTURE.md`を参照してください。
+現在の実装設計は `DESIGN.md`、レイヤ分離の原則は `ARCHITECTURE.md` を参照してください。
 
 ## ドキュメント
 
