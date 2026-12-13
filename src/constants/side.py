@@ -1,5 +1,5 @@
-from enum import Enum
+from enum import IntEnum
 
-class Side(Enum):
+class Side(IntEnum):
     LEFT = 1
     RIGHT = 2

@@ -2,7 +2,7 @@ import os
 from typing import Dict, Tuple
 
 from constants import const
-from defs.motion import MotionKind
+from constants.motion_kind import MotionKind
 from assets.layer import Layer
 
 
@@ -27,7 +27,9 @@ class AnimationCache:
             const.ASSETS_DIR,
             const.CHARACTERS_DIR,
             character_name,
-            f"{motion_kind}.gif",
+            "motions",
+            motion_kind,
+            "animation.gif",
         )
         layer.gif_to_layer(gif_path)
         cls.__character_cache[key] = layer

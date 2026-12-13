@@ -1,6 +1,11 @@
 {
     "stage_size": [640, 400],
     "floor_height": 0,
+    "max_character_distance": 400,
+    "initial_positions": [
+        [200, 400],
+        [440, 400]
+    ],
     "image_file_name_list": [
         "background.gif",
         "floor.gif"

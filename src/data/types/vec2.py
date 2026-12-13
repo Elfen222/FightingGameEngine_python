@@ -1,7 +1,12 @@
-class Vec2:
-    def __init__(self, x: float, y: float):
-        self.x: float = x
-        self.y: float = y
+from dataclasses import dataclass
+from typing import Generic, TypeVar
+
+T = TypeVar('T', int, float)
+
+@dataclass(frozen=True, slots=True)
+class Vec2(Generic[T]):
+    x: T
+    y: T
 
     def __add__(self, other):
         if not isinstance(other, Vec2):

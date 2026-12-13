@@ -13,19 +13,55 @@ MID_K:  int = 256
 HIGH_K: int = 512
 START: int = 1024
 
+ATTACK_MASK: int = LOW_P | MID_P | HIGH_P | LOW_K | MID_K | HIGH_K
+ATTACK_INPUT_BUFFER_FRAMES: int = 4
+COMMAND_INPUT_HISTORY_FRAMES: int = 20
+
+INPUT_TUPLE: tuple[int, ...] = (
+    UP, DOWN, LEFT, RIGHT,
+    LOW_P, MID_P, HIGH_P,
+    LOW_K, MID_K, HIGH_K,
+    START
+)
+
 # 入力マッピング
 # コマンド設定ファイル等で使用するためのマッピング
 INPUT_MAP: dict[str, int] = {
     "jump":       UP,
     "crouch":     DOWN,
     "left":       LEFT,
+    "left_jump":  UP | LEFT,
+    "left_crouch": DOWN | LEFT,
     "right":      RIGHT,
+    "right_jump": UP | RIGHT,
+    "right_crouch": DOWN | RIGHT,
     "low_punch":  LOW_P,
     "mid_punch":  MID_P,
     "high_punch": HIGH_P,
+    "lm_punch":   LOW_P | MID_P,
+    "lh_punch":   LOW_P | HIGH_P,
+    "mh_punch":   MID_P | HIGH_P,
+    "all_punch": LOW_P | MID_P | HIGH_P,
     "low_kick":   LOW_K,
     "mid_kick":   MID_K,
     "high_kick":  HIGH_K,
+    "lm_kick":    LOW_K | MID_K,
+    "lh_kick":    LOW_K | HIGH_K,
+    "mh_kick":    MID_K | HIGH_K,
+    "all_kick": LOW_K | MID_K | HIGH_K,
+    "crouch_low_punch": DOWN | LOW_P,
+    "crouch_midium_punch": DOWN | MID_P,
+    "crouch_high_punch": DOWN | HIGH_P,
+    "crouch_low_kick": DOWN | LOW_K,
+    "crouch_midium_kick": DOWN | MID_K,
+    "crouch_high_kick": DOWN | HIGH_K,
+    "jump_low_punch": UP | LOW_P,
+    "jump_midium_punch": UP | MID_P,
+    "jump_high_punch": UP | HIGH_P,
+    "jump_low_kick": UP | LOW_K,
+    "jump_midium_kick": UP | MID_K,
+    "jump_high_kick": UP | HIGH_K,
+    "all_attack": ATTACK_MASK,
     "start":      START
 }
 

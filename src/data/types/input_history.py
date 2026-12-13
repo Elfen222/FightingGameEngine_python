@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from keyInput import KeyInput
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class InputHistory:
     """
     入力履歴

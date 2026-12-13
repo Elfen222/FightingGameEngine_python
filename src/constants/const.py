@@ -11,6 +11,9 @@ CHARACTERS_DIR: str = 'characters'
 STAGES:     list[str] = []
 CHARACTERS: list[str] = []
 
+# フレームを表す型エイリアス
+Frame = int
+
 print(f'ASSETS_DIR: {ASSETS_DIR}')
 print(f'STAGES_DIR: {STAGES_DIR}')
 print(f'CHARACTERS_DIR: {CHARACTERS_DIR}')

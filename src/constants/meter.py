@@ -1,0 +1,1 @@
+ONE_SPECIAL_METER: int = 1000

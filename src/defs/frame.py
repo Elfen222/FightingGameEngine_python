@@ -1,4 +1,4 @@
-from defs.box import Box
+from data.types.box import AbstractBox
 from constants.box_kind import BoxKind
 
 
@@ -7,16 +7,16 @@ class Frame:
     フレームの情報を管理するクラス
     TODO: 実装する
     """
-    __box: list[Box]
+    __box: list[AbstractBox]
 
-    def get_box(self) -> list[Box]:
+    def get_box(self) -> list[AbstractBox]:
         """
         box情報を取得する
         :return: boxInfoのインスタンス
         """
         return self.__box
 
-    def get_box_at(self, index: int) -> Box:
+    def get_box_at(self, index: int) -> AbstractBox:
         """
         指定されたインデックスのbox情報を取得する
         :param index: boxのインデックス

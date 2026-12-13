@@ -1,17 +1,13 @@
 import json
 import os
 
-from constants.box_kind import BoxKind
+from constants.motion_kind import MotionKind
 from constants import const, key
-from data.types.velocity import Velocity
-from data.types.position import Position
-from defs.motion import Motion, MotionKind
-from defs.layer_change_trigger import LayerChangeTrigger
-from defs.velocity_change_trigger import VelocityChangeTrigger
-from defs.controllable_change_trigger import ControllableChangeTrigger
-from defs.box import Box
+from constants.status_effects_kind import StatusEffectsKind
+from defs.motion import Motion
 
 from icecream import ic
+from keyInput import KeyInput, make_command_input
 
 class Character:
     """
@@ -30,44 +26,43 @@ class Character:
         with open(os.path.join(const.ASSETS_DIR, const.CHARACTERS_DIR, character_name, 'config.json')) as f:
             config = json.load(f)
 
+        # キャラクターのフォルダー名
         self.__character_folder: str = character_name
+
+        # キャラクターの最大HP
         self.__max_hp: int = config["max_hp"]
+
+        # キャラクターのモーション情報
         self.__motion_dict: dict[MotionKind, Motion] = {}
-        self.__command_dict: dict[MotionKind, list[int]] = {}
+
+        # キャラクターのコマンド情報
+        self.__command_dict: dict[MotionKind, tuple[KeyInput, ...]] = {}
+
+        # キャラクターのステータス効果発生率
+        self.__status_effects_rate: dict[StatusEffectsKind, float] = {
+            kind: 1.0 for kind in StatusEffectsKind
+        }
+        for name, rate in config.get("status_effects", {}).items():
+            if name not in StatusEffectsKind.__members__:
+                continue
+            self.__status_effects_rate[StatusEffectsKind[name]] = rate
 
         for motion_kind in config["motion"]:
             motion = config["motion"][motion_kind]
             frame_length: int = motion["frame_length"]
-            layer_frame_step_trigger: list[LayerChangeTrigger] = list(map(
-                lambda t: LayerChangeTrigger(t["frame"], t["layer_index"]),
-                motion["layer_frame_step_trigger"]
-            ))
-            controllable_change_trigger: list[ControllableChangeTrigger] = list(map(
-                lambda t: ControllableChangeTrigger(t["frame"], t["controllable"]),
-                motion["controllable_change_trigger"]
-            ))
-            velocity_change_trigger: list[VelocityChangeTrigger] = list(map(
-                lambda t: VelocityChangeTrigger(t["frame"], Velocity(t["velocity"][0], t["velocity"][1])),
-                motion["velocity_change_trigger"]
-            ))
-            for trigger in motion["hitbox_change_trigger"]:
-                box_list: list[Box] = []
-                for h in trigger["hitbox_list"]:
-                    kind: BoxKind = h["kind"]
-                    box_map = h["box_map"]
-                    start: Position = Position(box_map["start"][0], box_map["start"][1])
-                    end:   Position = Position(box_map["end"][0], box_map["end"][1])
-                    box_list.append(Box(kind, start, end))
-            holdable: bool = motion["holdable"]
-            is_loop: bool = motion["is_loop"]
-            self.__motion_dict[motion_kind] = Motion(frame_length, layer_frame_step_trigger,
-                                                     controllable_change_trigger,
-                                                     velocity_change_trigger, holdable, is_loop)
+            self.__motion_dict[motion_kind] = Motion(
+                self.__character_folder,
+                motion_kind,
+                frame_length,
+            )
 
             # コマンド情報の読み込み
             if "command" in config["motion"][motion_kind]:
                 command = config["motion"][motion_kind]["command"]
-                self.__command_dict[motion_kind] = list(map(lambda x: key.INPUT_MAP[x], command))
+                self.__command_dict[motion_kind] = tuple(
+                    make_command_input(key.INPUT_MAP[input_name])
+                    for input_name in command
+                )
 
     def get_character_folder(self) -> str:
         """
@@ -85,7 +80,7 @@ class Character:
         """
         return self.__max_hp
 
-    def get_command_dict(self) -> dict[MotionKind, list[int]]:
+    def get_command_dict(self) -> dict[MotionKind, tuple[KeyInput, ...]]:
         return self.__command_dict
 
     def get_motion_kind_list(self) -> list[MotionKind]:
@@ -111,13 +106,8 @@ class Character:
         """
         return motion_kind in self.__motion_dict
 
-    def get_holdable_dict(self) -> dict[MotionKind, bool]:
-        """
-        キャラクターの各モーションのホールド可能フラグ辞書を取得
-        Returns:
-            dict[MotionKind, bool]: 各モーションのホールド可能フラグ辞書
-        """
-        holdable_dict: dict[MotionKind, bool] = {}
-        for motion_kind in self.__motion_dict.keys():
-            holdable_dict[motion_kind] = self.__motion_dict[motion_kind].is_holdable()
-        return holdable_dict
+    def get_status_effects_rate(self) -> dict[StatusEffectsKind, float]:
+        return self.__status_effects_rate
+
+    def get_status_effects_rate_for(self, status_effect_kind: StatusEffectsKind) -> float:
+        return self.__status_effects_rate[status_effect_kind]
